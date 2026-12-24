@@ -1,0 +1,41 @@
+name: Release Qyi HarmonyOS HAP
+
+on:
+  push:
+    tags:
+      - 'hap-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. hap-v1.1.6)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release-hap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show HAP assets
+        run: ls -lh release/
+
+      - name: Publish HAP to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Qyi HarmonyOS HAP ${{ github.event.inputs.tag || github.ref_name }}
+          body: |
+            Qyi HarmonyOS ArkTS 移植版客户端安装包。
+
+            - 版本：1.1.6 (versionCode 12)
+            - 平台：HarmonyOS NEXT
+            - SHA-256：`ccf376ef48bc992353186f1cf15e581283002a627cd9937aaca166611b59445f`
+            - 安装：使用 `hdc install` 安装，或经华为开发者正式证书重签后再分发。
+
+            > 本包为本地默认/debug 签名，其他设备如无法安装，请使用正式签名重新打包。
+          files: release/*.hap
+          fail_on_unmatched_files: true
